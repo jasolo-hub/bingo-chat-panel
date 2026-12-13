@@ -46,3 +46,8 @@ Submit the project source and lockfile, excluding `node_modules` and build outpu
 We will consider correctness, structure and TypeScript usage, CSS and responsive behavior, accessibility, and how you verify your work. We value clear reasoning and appropriate trade-offs over feature count.
 
 In the follow-up interview, be ready to walk through your solution, discuss your decisions and testing, and explain how you evaluated any AI-generated suggestions.
+
+## Submission notes
+
+- [NOTES.md](NOTES.md): decisions and trade-offs, what was verified, known gaps, AI use.
+- [PROMPTS.md](PROMPTS.md): the prompts supplied to the AI tool, in order.
