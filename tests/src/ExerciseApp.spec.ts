@@ -1,10 +1,14 @@
 import {describe, expect, test} from 'vitest';
 import {ExerciseApp} from '../../src/components';
+import {sampleMessages} from '../../src/chat/sampleMessages';
 
 describe('ExerciseApp', () => {
-  test('renders the starter placeholder', () => {
+  test('mounts the chat panel with the sample messages', () => {
     const app = new ExerciseApp();
 
-    expect(app.container.textContent).toBe('Your chat panel goes here.');
+    const log = app.container.querySelector('[role="log"]');
+    expect(log).not.toBeNull();
+    expect(log?.querySelectorAll('li')).toHaveLength(sampleMessages.length);
+    expect(log?.textContent).toContain(sampleMessages[0].text);
   });
 });
