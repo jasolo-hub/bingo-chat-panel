@@ -1,5 +1,6 @@
 import {ExerciseApp} from './components';
 import './css/style.css';
+import './css/chat.css';
 
 const root = document.querySelector<HTMLElement>('#app');
 

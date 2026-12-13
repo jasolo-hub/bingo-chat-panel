@@ -1,0 +1,375 @@
+.chat {
+  --chat-panel-bg: rgb(13 22 43 / 0.92); /* dark navy, slightly see-through */
+  --chat-surface: rgb(255 255 255 / 0.08); /* field and bubbles */
+  --chat-surface-hover: rgb(255 255 255 / 0.16);
+  --chat-surface-own: rgb(59 130 246 / 0.25); /* own bubble */
+  --chat-text: #ffffff;
+  --chat-muted: #a3b3cc; /* grey-blue: usernames, time, placeholder */
+  --chat-border: rgb(255 255 255 / 0.16); /* decorative dividers */
+  --chat-control-border: #7f8fa9; /* control outlines, needs 3:1 on the panel */
+  --chat-accent: #2563eb; /* enabled Send, pressed toggle */
+  --chat-accent-hover: #1d4ed8;
+  --chat-focus: #93c5fd;
+  --chat-space: 0.5rem;
+  --chat-radius: 0.75rem;
+  --chat-control-size: 2.75rem;
+  --chat-font-size-normal: 1rem;
+  --chat-font-size-large: 1.25rem;
+  color: var(--chat-text);
+  color-scheme: dark; /* dark native scrollbar and form defaults */
+}
+
+/* The classes below set display, which would otherwise override the hidden attribute. */
+.chat [hidden] {
+  display: none;
+}
+
+.chat__open {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--chat-space);
+  min-height: var(--chat-control-size);
+  padding: 0 1rem;
+  border: 1px solid var(--chat-control-border);
+  border-radius: 1.5rem;
+  background: var(--chat-panel-bg);
+  color: var(--chat-text);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chat__open:hover {
+  background: #1e2a47;
+}
+
+.chat__panel {
+  --chat-font-size: var(--chat-font-size-normal);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 22.5rem;
+  border-right: 1px solid var(--chat-border);
+  background: var(--chat-panel-bg);
+  box-shadow: 4px 0 16px rgb(0 0 0 / 0.25);
+}
+
+.chat__panel[data-font-size='large'] {
+  --chat-font-size: var(--chat-font-size-large);
+}
+
+@media (max-width: 600px) {
+  .chat__open {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: auto;
+  }
+
+  .chat__panel {
+    top: auto;
+    right: 0;
+    width: auto;
+    /* At least half the screen: keeps the input row above the on-screen keyboard (bottom 40-45% in portrait). */
+    min-height: 50vh;
+    min-height: 50dvh;
+    /* In both pairs dvh leaves out the mobile browser bars; browsers without dvh keep the vh line. */
+    max-height: 60vh;
+    max-height: 60dvh;
+    border-right: none;
+    border-top: 1px solid var(--chat-border);
+    border-radius: var(--chat-radius) var(--chat-radius) 0 0;
+    box-shadow: 0 -4px 16px rgb(0 0 0 / 0.25);
+  }
+}
+
+.chat__header {
+  display: flex;
+  align-items: center;
+  gap: var(--chat-space);
+  padding: 0 var(--chat-space);
+  border-bottom: 1px solid var(--chat-border);
+}
+
+/* Room for the hide button's focus ring at the panel's top edge. */
+.chat__header .chat-icon-button {
+  margin: 0.25rem 0;
+}
+
+.chat-tabs {
+  display: flex;
+  flex: 1;
+  /* Full header height, so the active tab's underline sits on the header's bottom edge. */
+  align-self: stretch;
+  min-width: 0;
+}
+
+.chat-tabs__tab {
+  min-height: var(--chat-control-size);
+  padding: 0 1rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--chat-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chat-tabs__tab:hover {
+  color: var(--chat-text);
+}
+
+.chat-tabs__tab[aria-selected='true'] {
+  color: var(--chat-text);
+  border-bottom-color: var(--chat-accent);
+}
+
+/* Keeps the flex chain from the panel down to the message list, so the list still scrolls. */
+.chat__page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chat__page--players {
+  overflow-y: auto;
+}
+
+.chat-input {
+  display: flex;
+  gap: var(--chat-space);
+  padding: var(--chat-space);
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.chat-input__form {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: var(--chat-control-size);
+  padding: 0.1875rem;
+  border: 1px solid var(--chat-control-border);
+  border-radius: 1.5rem;
+  background: var(--chat-surface);
+}
+
+.chat-input__label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-input__field {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0 0 0 0.75rem;
+  border: none;
+  /* The focus ring is drawn around the whole form instead, see .chat-input__form:focus-within. */
+  outline: none;
+  background: transparent;
+  /* Form fields do not inherit the text colour. */
+  color: var(--chat-text);
+  font: inherit;
+  /* iOS Safari zooms into text fields with a font size below 16px. */
+  font-size: 1rem;
+}
+
+.chat-input__field::placeholder {
+  color: var(--chat-muted);
+  /* Firefox fades placeholders by default. */
+  opacity: 1;
+}
+
+.chat-input__send,
+.chat-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--chat-control-border);
+  color: var(--chat-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.chat-input__send {
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  border-radius: 1.25rem;
+  background: var(--chat-accent);
+}
+
+.chat-input__send:disabled {
+  background: transparent;
+  color: var(--chat-muted);
+  cursor: not-allowed;
+}
+
+/* Icon-only Send on narrow screens, so the text field keeps room for its placeholder.
+   The button keeps its name through aria-label. */
+@media (max-width: 600px) {
+  .chat-input__send {
+    width: 2.25rem;
+    padding: 0;
+  }
+
+  .chat-input__send-label {
+    display: none;
+  }
+}
+
+.chat-icon-button {
+  width: var(--chat-control-size);
+  height: var(--chat-control-size);
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.chat-icon-button:hover {
+  background: var(--chat-surface-hover);
+}
+
+.chat-icon-button[aria-pressed='true'] {
+  border-color: var(--chat-accent);
+  background: var(--chat-accent);
+}
+
+.chat-input__send:enabled:hover,
+.chat-icon-button[aria-pressed='true']:hover {
+  background: var(--chat-accent-hover);
+}
+
+.chat button:focus-visible,
+.chat-input__form:focus-within {
+  outline: 2px solid var(--chat-focus);
+  outline-offset: 2px;
+}
+
+/* The log and the players page reach the edges of the panel and the screen, so their ring is drawn inside. */
+.chat-messages:focus-visible,
+.chat__page--players:focus-visible {
+  outline: 2px solid var(--chat-focus);
+  outline-offset: -2px;
+}
+
+/* Inside the tab too, so the header edge does not clip it. The extra .chat beats .chat button:focus-visible. */
+.chat .chat-tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  /* Without this a flex item never shrinks below its content, so the list would not scroll. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat-messages__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0;
+  padding: var(--chat-space);
+  list-style: none;
+}
+
+.chat-message {
+  max-width: 100%;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--chat-radius);
+  background: var(--chat-surface);
+  font-size: var(--chat-font-size);
+}
+
+.chat-message--own {
+  background: var(--chat-surface-own);
+}
+
+.chat-message__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--chat-space);
+  color: var(--chat-muted);
+}
+
+.chat-message__username {
+  font-weight: 600;
+}
+
+.chat-message__time {
+  font-size: 0.875em;
+}
+
+.chat-message__text {
+  margin: 0.125rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: var(--chat-space);
+  list-style: none;
+}
+
+.player-list__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--chat-space);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--chat-radius);
+  background: var(--chat-surface);
+}
+
+.player-list__name {
+  overflow-wrap: anywhere;
+}
+
+.player-list__cards {
+  flex: none;
+  color: var(--chat-muted);
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat button {
+    transition: none;
+  }
+}
